@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Панель управления - Система аутентификации и авторизации</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: #f5f5f5;
+            margin: 0;
+            padding: 24px;
+            color: #1e1e1e;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 500;
+            margin-top: 0;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #ccc;
+            letter-spacing: -0.3px;
+        }
+        h2 {
+            font-size: 1.3rem;
+            font-weight: 500;
+            margin-top: 0;
+            margin-bottom: 1rem;
+            border-left: 3px solid #555;
+            padding-left: 0.75rem;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+        .card {
+            background: white;
+            border-radius: 0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid #e0e0e0;
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 0.3rem;
+            font-size: 0.85rem;
+            color: #333;
+        }
+        input, select, button {
+            font-size: 0.9rem;
+            padding: 8px 12px;
+            border-radius: 0;
+            border: 1px solid #b0b0b0;
+            width: 100%;
+            background: #fff;
+        }
+        button {
+            background: #2c2c2c;
+            color: white;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            width: auto;
+            min-width: 120px;
+            transition: 0.1s;
+        }
+        button:hover {
+            background: #111;
+        }
+        button.secondary {
+            background: #6c6c6c;
+        }
+        button.secondary:hover {
+            background: #4a4a4a;
+        }
+        button.danger {
+            background: #8b3c3c;
+        }
+        button.danger:hover {
+            background: #5e2a2a;
+        }
+        .flex {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        pre {
+            background: #f8f8f8;
+            padding: 12px;
+            overflow-x: auto;
+            font-size: 0.8rem;
+            border: 1px solid #e0e0e0;
+            margin-top: 12px;
+            font-family: 'SF Mono', monospace;
+        }
+        .log {
+            background: #1e1e1e;
+            color: #e0e0e0;
+            padding: 12px;
+            font-family: monospace;
+            font-size: 0.75rem;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            border: 1px solid #444;
+        }
+        .token-area {
+            background: #f0f0f0;
+            border-left: 4px solid #888;
+            padding: 0.75rem;
+            font-family: monospace;
+            font-size: 0.7rem;
+            word-break: break-all;
+            margin-top: 10px;
+        }
+        hr {
+            margin: 1rem 0;
+            border: 0;
+            border-top: 1px solid #ddd;
+        }
+        .info-note {
+            font-size: 0.8rem;
+            background: #f0f0f0;
+            padding: 8px;
+            margin-top: 12px;
+        }
+        @media (max-width: 800px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Система аутентификации и авторизации</h1>
+    <p style="margin-bottom: 24px; color: #555;">Демонстрация работы API</p>
+
+    <div class="grid">
+        <!-- Левая колонка: аутентификация и профиль -->
+        <div>
+            <div class="card">
+                <h2>Регистрация</h2>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="regEmail" placeholder="user@example.com" value="demo@example.com">
+                </div>
+                <div class="form-group">
+                    <label>Имя</label>
+                    <input type="text" id="regFirstName" placeholder="Имя" value="Демо">
+                </div>
+                <div class="form-group">
+                    <label>Фамилия</label>
+                    <input type="text" id="regLastName" placeholder="Фамилия" value="Пользователь">
+                </div>
+                <div class="form-group">
+                    <label>Пароль</label>
+                    <input type="password" id="regPassword" value="demo123">
+                </div>
+                <div class="form-group">
+                    <label>Повтор пароля</label>
+                    <input type="password" id="regPassword2" value="demo123">
+                </div>
+                <button id="registerBtn">Зарегистрироваться</button>
+            </div>
+
+            <div class="card">
+                <h2>Вход в систему</h2>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="loginEmail" placeholder="anna@example.com" value="anna@example.com">
+                </div>
+                <div class="form-group">
+                    <label>Пароль</label>
+                    <input type="password" id="loginPassword" value="anna123">
+                </div>
+                <div class="flex">
+                    <button id="loginBtn">Войти</button>
+                    <button id="logoutBtn" class="secondary">Выйти</button>
+                </div>
+                <div id="userInfo" style="margin-top: 12px; font-size: 0.9rem;"></div>
+                <div id="tokenDisplay" class="token-area" style="display: none;"></div>
+                <div class="info-note">
+                    <strong>Тестовые учётные данные:</strong><br>
+                    · Обычный пользователь: anna@example.com / anna123<br>
+                    · Администратор: admin@example.com / admin123 (доступ к правилам)
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Профиль пользователя</h2>
+                <div class="flex">
+                    <button id="getProfileBtn" class="secondary">Получить профиль</button>
+                    <button id="updateProfileBtn" class="secondary">Обновить имя/фамилию</button>
+                </div>
+                <div id="profileResult"></div>
+            </div>
+        </div>
+
+        <!-- Правая колонка: бизнес-объекты и права -->
+        <div>
+            <div class="card">
+                <h2>Товары (products)</h2>
+                <button id="getProductsBtn">Получить список товаров</button>
+                <div id="productsResult"></div>
+            </div>
+
+            <div class="card">
+                <h2>Заказы (orders)</h2>
+                <div class="flex">
+                    <button id="getOrdersBtn">Мои заказы</button>
+                    <button id="createOrderBtn">Создать заказ (product_id=1)</button>
+                </div>
+                <div id="ordersResult"></div>
+                <div class="form-group" style="margin-top: 12px;">
+                    <label>Обновить статус заказа (ID):</label>
+                    <div class="flex">
+                        <input type="number" id="orderId" placeholder="ID заказа" style="width: 100px;">
+                        <select id="orderStatus">
+                            <option value="новый">новый</option>
+                            <option value="отправлен">отправлен</option>
+                            <option value="доставлен">доставлен</option>
+                        </select>
+                        <button id="updateOrderBtn">Обновить</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="border-left: 3px solid #8b3c3c;">
+                <h2>Доступ к правилам (access_rules)</h2>
+                <button id="getRulesBtn" class="danger">Получить правила (ожидается 403)</button>
+                <div id="rulesResult"></div>
+                <p style="font-size: 0.75rem; color: #555; margin-top: 8px;">* Обычный пользователь не имеет доступа к этому разделу. Только администратор (is_staff).</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Лог запросов</h2>
+        <div id="log" class="log">Готов к работе. Нажмите любую кнопку...</div>
+    </div>
+</div>
+
+<script>
+    const API_BASE = "http://127.0.0.1:8000/api";
+    let accessToken = null;
+    let refreshToken = null;
+
+    function addLog(text, isError = false) {
+        const logDiv = document.getElementById('log');
+        const time = new Date().toLocaleTimeString();
+        const color = isError ? '#f28b82' : '#b0b0b0';
+        logDiv.innerHTML += `<div style="color: ${color};">[${time}] ${text}</div>`;
+        logDiv.scrollTop = logDiv.scrollHeight;
+    }
+
+    async function apiRequest(method, endpoint, data = null, needAuth = true) {
+        const url = `${API_BASE}${endpoint}`;
+        const headers = { 'Content-Type': 'application/json' };
+        if (needAuth && accessToken) {
+            headers['Authorization'] = `Bearer ${accessToken}`;
+        }
+        const options = { method, headers };
+        if (data) options.body = JSON.stringify(data);
+        try {
+            const response = await fetch(url, options);
+            let responseData = null;
+            const contentType = response.headers.get('content-type');
+            if (contentType && contentType.includes('application/json')) {
+                responseData = await response.json();
+            } else {
+                responseData = await response.text();
+            }
+            addLog(`${method} ${endpoint} → ${response.status} ${response.statusText}`);
+            if (response.status >= 400) {
+                addLog(`Ошибка: ${JSON.stringify(responseData)}`, true);
+            } else {
+                addLog(`Успешно: ${JSON.stringify(responseData).substring(0, 200)}`);
+            }
+            return { status: response.status, data: responseData };
+        } catch (error) {
+            addLog(`Сетевая ошибка: ${error.message}`, true);
+            return { status: 0, data: null };
+        }
+    }
+
+    // Регистрация
+    document.getElementById('registerBtn').onclick = async () => {
+        const email = document.getElementById('regEmail').value;
+        const first_name = document.getElementById('regFirstName').value;
+        const last_name = document.getElementById('regLastName').value;
+        const password = document.getElementById('regPassword').value;
+        const password2 = document.getElementById('regPassword2').value;
+        const data = { email, password, password2, first_name, last_name };
+        const res = await apiRequest('POST', '/register/', data, false);
+        if (res.status === 201) {
+            addLog(`Пользователь ${email} зарегистрирован. Теперь войдите.`);
+        }
+    };
+
+    // Логин
+    document.getElementById('loginBtn').onclick = async () => {
+        const email = document.getElementById('loginEmail').value;
+        const password = document.getElementById('loginPassword').value;
+        const res = await apiRequest('POST', '/login/', { email, password }, false);
+        if (res.status === 200 && res.data && res.data.access) {
+            accessToken = res.data.access;
+            refreshToken = res.data.refresh;
+            localStorage.setItem('accessToken', accessToken);
+            const tokenDiv = document.getElementById('tokenDisplay');
+            tokenDiv.style.display = 'block';
+            tokenDiv.innerHTML = `Access Token (первые 80 символов):<br>${accessToken.substring(0, 80)}...`;
+            document.getElementById('userInfo').innerHTML = `Вы вошли как <strong>${email}</strong>`;
+            addLog(`Логин успешен. Токен получен.`);
+            await loadProfile();
+        } else {
+            addLog(`Ошибка входа: ${res.data?.error || 'Неизвестная ошибка'}`, true);
+        }
+    };
+
+    // Выход
+    document.getElementById('logoutBtn').onclick = async () => {
+        if (accessToken) await apiRequest('POST', '/logout/', {}, true);
+        accessToken = null;
+        refreshToken = null;
+        localStorage.removeItem('accessToken');
+        document.getElementById('tokenDisplay').style.display = 'none';
+        document.getElementById('userInfo').innerHTML = '';
+        document.getElementById('profileResult').innerHTML = '';
+        addLog('Выход выполнен, токен удалён.');
+    };
+
+    async function loadProfile() {
+        const res = await apiRequest('GET', '/profile/', null, true);
+        if (res.status === 200) {
+            document.getElementById('profileResult').innerHTML = `<pre>${JSON.stringify(res.data, null, 2)}</pre>`;
+        }
+    }
+    document.getElementById('getProfileBtn').onclick = loadProfile;
+    document.getElementById('updateProfileBtn').onclick = async () => {
+        const newFirstName = prompt("Введите новое имя:", "Обновлённое");
+        if (!newFirstName) return;
+        const res = await apiRequest('PUT', '/profile/', { first_name: newFirstName }, true);
+        if (res.status === 200) {
+            addLog(`Имя обновлено на "${newFirstName}"`);
+            loadProfile();
+        }
+    };
+
+    // Товары
+    document.getElementById('getProductsBtn').onclick = async () => {
+        const res = await apiRequest('GET', '/products/', null, true);
+        if (res.status === 200) {
+            document.getElementById('productsResult').innerHTML = `<pre>${JSON.stringify(res.data, null, 2)}</pre>`;
+        } else {
+            document.getElementById('productsResult').innerHTML = `<span style="color:#8b3c3c;">Ошибка ${res.status}</span>`;
+        }
+    };
+
+    async function loadOrders() {
+        const res = await apiRequest('GET', '/orders/', null, true);
+        if (res.status === 200) {
+            document.getElementById('ordersResult').innerHTML = `<pre>${JSON.stringify(res.data, null, 2)}</pre>`;
+        } else {
+            document.getElementById('ordersResult').innerHTML = `<span style="color:#8b3c3c;">Ошибка ${res.status}</span>`;
+        }
+    }
+    document.getElementById('getOrdersBtn').onclick = loadOrders;
+    document.getElementById('createOrderBtn').onclick = async () => {
+        const res = await apiRequest('POST', '/orders/', { product_id: 1 }, true);
+        if (res.status === 201) {
+            addLog(`Создан заказ ID = ${res.data?.id}`);
+            loadOrders();
+        }
+    };
+    document.getElementById('updateOrderBtn').onclick = async () => {
+        const orderId = document.getElementById('orderId').value;
+        const status = document.getElementById('orderStatus').value;
+        if (!orderId) { addLog("Укажите ID заказа", true); return; }
+        const res = await apiRequest('PUT', `/orders/${orderId}/`, { status }, true);
+        if (res.status === 200) {
+            addLog(`Заказ ${orderId} обновлён: статус = ${status}`);
+            loadOrders();
+        } else {
+            addLog(`Не удалось обновить заказ: статус ${res.status}`, true);
+        }
+    };
+
+    // Правила (должны вернуть 403)
+    document.getElementById('getRulesBtn').onclick = async () => {
+        const res = await apiRequest('GET', '/rules/', null, true);
+        if (res.status === 403) {
+            document.getElementById('rulesResult').innerHTML = `<span style="color:#8b3c3c; font-weight:500;">Доступ запрещён (403) — корректная работа системы прав.</span>`;
+            addLog(`Доступ к правилам запрещён (403) – как требуется в задании.`, false);
+        } else {
+            document.getElementById('rulesResult').innerHTML = `<span style="color:#8b3c3c;">Неожиданный ответ: ${res.status}. Система прав не отработала.</span>`;
+            addLog(`Доступ к правилам вернул ${res.status} вместо 403`, true);
+        }
+    };
+
+    // Восстановление токена
+    const savedToken = localStorage.getItem('accessToken');
+    if (savedToken) {
+        accessToken = savedToken;
+        const tokenDiv = document.getElementById('tokenDisplay');
+        tokenDiv.style.display = 'block';
+        tokenDiv.innerHTML = `Access Token восстановлен из localStorage.<br>${accessToken.substring(0, 80)}...`;
+        addLog(`Токен загружен из localStorage.`);
+        loadProfile();
+    }
+    addLog("Интерфейс загружен. Используйте кнопки для тестирования API.");
+</script>
+</body>
+</html>

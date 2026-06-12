@@ -1,0 +1,11 @@
+Email: admin@example.com
+
+Password: admin123
+
+-----------------------------------
+
+Суперпользователь 2
+
+Email: admin@example.com
+
+Password: AdminPass123
